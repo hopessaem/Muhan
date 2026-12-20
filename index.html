@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>유다인의 무한의 계단 ✨</title>
+  <!-- Cute Korean Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset & Full Viewport Setup */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(135deg, #ffe4f2 0%, #e7e2ff 50%, #dff4ff 100%);
+      touch-action: manipulation;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Main Responsive Game Container */
+    #app-container {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      overflow: hidden;
+      background: #fff5fa;
+      box-shadow: 0 20px 60px rgba(180, 120, 180, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      #app-container {
+        height: min(94dvh, 860px);
+        border-radius: 32px;
+        border: 5px solid rgba(255, 255, 255, 0.9);
+      }
+    }
+
+    /* Game Canvas */
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Typography Utility */
+    .font-title {
+      font-family: 'Jua', 'Gowun Dodum', sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* Top HUD Overlay */
+    #hud {
+      position: relative;
+      z-index: 10;
+      padding: 12px 14px 6px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 192, 224, 0.8);
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #6b4668;
+      box-shadow: 0 4px 12px rgba(214, 130, 179, 0.18);
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      border: none;
+      background: linear-gradient(180deg, #ffffff 0%, #ffeaf4 100%);
+      border: 2px solid #ffb3d9;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'Jua', sans-serif;
+      font-size: 14px;
+      color: #b8427d;
+      box-shadow: 0 4px 0 #f29bc6, 0 6px 14px rgba(214, 130, 179, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #f29bc6;
+    }
+
+    .hud-btn.asmr-active {
+      background: linear-gradient(180deg, #f3e8ff 0%, #e0c8ff 100%);
+      border-color: #b78bfa;
+      color: #6d35b8;
+      box-shadow: 0 4px 0 #a374eb, 0 6px 14px rgba(139, 92, 246, 0.25);
+    }
+
+    /* Prominent Step Counter at Top Center */
+    #step-counter-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: -2px;
+    }
+
+    #step-counter {
+      font-family: 'Jua', sans-serif;
+      font-size: 54px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow:
+        0 3px 0 #ff7eb9,
+        0 6px 14px rgba(255, 105, 180, 0.45),
+        -2px -2px 0 #ff8ec4,
+        2px -2px 0 #ff8ec4,
+        -2px 2px 0 #ff8ec4,
+        2px 2px 0 #ff8ec4;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #step-counter.pop {
+      transform: scale(1.24);
+    }
+
+    #stage-badge {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7c4d79;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 195, 225, 0.8);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Energy / Timer Bar (Normal Mode Only) */
+    #energy-wrap {
+      width: 72%;
+      max-width: 260px;
+      height: 13px;
+      margin: 4px auto 0;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      border: 2px solid #ffb3d9;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(255, 140, 190, 0.25);
+      transition: opacity 0.25s ease;
+    }
+
+    #energy-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff7eb9 0%, #ffb6d9 50%, #ffe066 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* ASMR Control Bar */
+    #asmr-bar {
+      display: none;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    #asmr-bar.visible {
+      display: flex;
+    }
+
+    .asmr-chip {
+      cursor: pointer;
+      border: 2px solid rgba(196, 165, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
+      color: #6b468c;
+      font-family: 'Jua', sans-serif;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+      box-shadow: 0 3px 8px rgba(150, 110, 210, 0.16);
+    }
+
+    .asmr-chip.active {
+      background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    /* Bottom Game Controls */
+    #controls-wrap {
+      position: relative;
+      z-index: 10;
+      margin-top: auto;
+      padding: 10px 16px 20px;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .ctrl-btn-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hint-bubble {
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;
+      color: #ffffff;
+      background: #ff66a8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(255, 102, 168, 0.4);
+      animation: floatHint 0.9s ease-in-out infinite alternate;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .hint-bubble.show {
+      opacity: 1;
+    }
+
+    @keyframes floatHint {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-6px); }
+    }
+
+    .game-btn {
+      width: 100%;
+      height: 76px;
+      border-radius: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      font-family: 'Jua', sans-serif;
+      color: #ffffff;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-btn::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 10%;
+      width: 80%;
+      height: 36%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    #btn-turn {
+      background: linear-gradient(180deg, #b58cff 0%, #8c5cf7 100%);
+      box-shadow: 0 7px 0 #6d3fd4, 0 12px 24px rgba(124, 77, 255, 0.35);
+    }
+
+    #btn-turn:active, #btn-turn.pressed {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #6d3fd4, 0 4px 10px rgba(124, 77, 255, 0.3);
+    }
+
+    #btn-climb {
+      background: linear-gradient(180deg, #ff85c0 0%, #ff4d9e 100%);
+      box-shadow: 0 7px 0 #d62d7a, 0 12px 24px rgba(255, 77, 158, 0.38);
+    }
+
+    #btn-climb:active, #btn-climb.pressed {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #d62d7a, 0 4px 10px rgba(255, 77, 158, 0.3);
+    }
+
+    .btn-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .btn-label {
+      font-size: 18px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-sub {
+      font-size: 11px;
+      opacity: 0.88;
+      font-family: 'Gowun Dodum', sans-serif;
+    }
+
+    /* Overlays (Title, Game Over, Shop) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(255, 240, 250, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6fb 100%);
+      border-radius: 30px;
+      border: 4px solid #ffc2e2;
+      box-shadow: 0 18px 40px rgba(196, 102, 158, 0.25);
+      padding: 22px 20px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .title-logo {
+      font-family: 'Jua', sans-serif;
+      font-size: 32px;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ff5ca8 0%, #9b6bff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(255, 180, 220, 0.45));
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #845982;
+      font-weight: 700;
+    }
+
+    /* Character Preview Canvas inside Title & Shop */
+    .preview-box {
+      width: 170px;
+      height: 170px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #ffe6f4 65%, #eadcff 100%);
+      border: 3px solid #ffd1ea;
+      box-shadow: inset 0 4px 14px rgba(255, 160, 210, 0.25);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .preview-canvas {
+      width: 170px;
+      height: 170px;
+      display: block;
+    }
+
+    .char-name-tag {
+      position: absolute;
+      bottom: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #ffb3d9;
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-family: 'Jua', sans-serif;
+      font-size: 14px;
+      color: #b8427d;
+    }
+
+    /* Mode Selector Pills */
+    .mode-selector {
+      display: flex;
+      width: 100%;
+      gap: 10px;
+      background: #f9eaf4;
+      padding: 6px;
+      border-radius: 20px;
+      border: 2px solid #ffd4ec;
+    }
+
+    .mode-opt {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 15px;
+      padding: 9px 6px;
+      cursor: pointer;
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;
+      color: #91658e;
+      transition: all 0.2s ease;
+    }
+
+    .mode-opt.active {
+      background: linear-gradient(135deg, #ff7eb9 0%, #a78bfa 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(210, 110, 190, 0.35);
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary {
+      width: 100%;
+      border: 3px solid #ffffff;
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-family: 'Jua', sans-serif;
+      font-size: 20px;
+      color: #ffffff;
+      background: linear-gradient(180deg, #ff7eb9 0%, #ff4794 100%);
+      box-shadow: 0 6px 0 #d12872, 0 10px 22px rgba(255, 71, 148, 0.35);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #d12872;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 2.5px solid #ffc2e2;
+      border-radius: 18px;
+      padding: 11px 16px;
+      font-family: 'Jua', sans-serif;
+      font-size: 17px;
+      color: #a83c75;
+      background: linear-gradient(180deg, #ffffff 0%, #ffeaf4 100%);
+      box-shadow: 0 4px 0 #f2a7cd;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #f2a7cd;
+    }
+
+    .btn-row {
+      display: flex;
+      width: 100%;
+      gap: 10px;
+    }
+
+    /* Shop Modal Specifics */
+    #shop-card {
+      max-width: 440px;
+      padding: 16px 14px;
+      gap: 10px;
+    }
+
+    .shop-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .shop-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 22px;
+      color: #b03d79;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ffb3d9;
+      background: #fff0f7;
+      color: #b03d79;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .shop-tabs {
+      display: flex;
+      width: 100%;
+      gap: 6px;
+      background: #fcebf5;
+      padding: 5px;
+      border-radius: 16px;
+    }
+
+    .shop-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;
+      color: #8f628c;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .shop-tab.active {
+      background: #ffffff;
+      color: #d93b88;
+      box-shadow: 0 3px 10px rgba(217, 59, 136, 0.18);
+    }
+
+    .shop-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 265px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .shop-item {
+      background: #ffffff;
+      border: 2.5px solid #ffd6eb;
+      border-radius: 18px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .shop-item:active {
+      transform: scale(0.96);
+    }
+
+    .shop-item.equipped {
+      border-color: #ff5ca8;
+      background: linear-gradient(180deg, #fff5fa 0%, #ffe6f4 100%);
+      box-shadow: 0 4px 12px rgba(255, 92, 168, 0.22);
+    }
+
+    .item-icon {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .item-name {
+      font-family: 'Jua', sans-serif;
+      font-size: 14px;
+      color: #5c3a59;
+      line-height: 1.2;
+    }
+
+    .item-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-equipped {
+      background: #ff5ca8;
+      color: #ffffff;
+    }
+
+    .badge-owned {
+      background: #e9d8ff;
+      color: #6b3fa0;
+    }
+
+    .badge-price {
+      background: #fff3c4;
+      color: #b07400;
+      border: 1px solid #ffd56b;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 60;
+      background: rgba(95, 50, 110, 0.92);
+      color: #ffffff;
+      font-family: 'Jua', sans-serif;
+      font-size: 15px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Score Summary Box on Game Over */
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: #fff0f8;
+      border: 2px solid #ffd4ec;
+      border-radius: 16px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #8f628c;
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-family: 'Jua', sans-serif;
+      font-size: 22px;
+      color: #d63384;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- Main Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Toast Message Box -->
+    <div id="toast">알림</div>
+
+    <!-- Top HUD -->
+    <div id="hud">
+      <div class="hud-top-row">
+        <div class="hud-pill" title="보유 코인">
+          <span>🪙</span>
+          <span id="hud-coins">15</span>
+        </div>
+        <div class="hud-pill" title="최고 기록">
+          <span>👑</span>
+          <span id="hud-best">0</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-quick-asmr" class="hud-btn" title="ASMR 모드 전환">🎧 ASMR</button>
+          <button id="btn-open-shop" class="hud-btn" title="상점 및 꾸미기">🛍️ 상점</button>
+        </div>
+      </div>
+
+      <!-- Prominent Step Counter -->
+      <div id="step-counter-wrap">
+        <div id="step-counter">0</div>
+        <div id="stage-badge">🌸 벚꽃 파스텔 하늘</div>
+      </div>
+
+      <!-- Energy Bar (Normal Mode) -->
+      <div id="energy-wrap">
+        <div id="energy-fill"></div>
+      </div>
+
+      <!-- ASMR Sound Theme Selector Bar -->
+      <div id="asmr-bar">
+        <button class="asmr-chip active" data-sound="wood">🪵 나무 톡톡</button>
+        <button class="asmr-chip" data-sound="water">💧 물방울</button>
+        <button class="asmr-chip" data-sound="glass">🔮 유리구슬</button>
+        <button class="asmr-chip" data-sound="musicbox">🎹 오르골</button>
+        <button id="btn-rain-toggle" class="asmr-chip">🌧️ 빗소리 OFF</button>
+      </div>
+    </div>
+
+    <!-- Bottom Touch Controls -->
+    <div id="controls-wrap">
+      <div class="ctrl-btn-col">
+        <div id="hint-turn" class="hint-bubble">여기를 눌러 돌기!</div>
+        <button id="btn-turn" class="game-btn" aria-label="방향 전환">
+          <span class="btn-icon">↩️</span>
+          <span class="btn-label">방향 전환</span>
+          <span class="btn-sub">돌기 (← / A)</span>
+        </button>
+      </div>
+      <div class="ctrl-btn-col">
+        <div id="hint-climb" class="hint-bubble">여기를 눌러 오르기!</div>
+        <button id="btn-climb" class="game-btn" aria-label="올라가기">
+          <span class="btn-icon">⬆️</span>
+          <span class="btn-label">올라가기</span>
+          <span class="btn-sub">오르기 (→ / Space)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-overlay" class="overlay">
+      <div class="card">
+        <div class="title-logo">유다인의<br />무한의 계단 ✨</div>
+        <div class="subtitle">예쁜 캐릭터와 함께 반짝이는 계단을 올라가요!</div>
+
+        <div class="preview-box">
+          <canvas id="title-preview-canvas" class="preview-canvas"></canvas>
+          <div id="title-char-name" class="char-name-tag">유다인</div>
+        </div>
+
+        <div class="mode-selector">
+          <button id="mode-normal-btn" class="mode-opt active">🎮 일반 모드</button>
+          <button id="mode-asmr-btn" class="mode-opt">🎧 ASMR 모드</button>
+        </div>
+
+        <button id="btn-start-game" class="btn-primary">✨ 계단 오르기 시작!</button>
+        <button id="btn-title-shop" class="btn-secondary">👗 상점 &amp; 캐릭터 꾸미기</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card">
+        <div class="title-logo" style="font-size:28px;">앗! 발을 헛디뎠어요 💫</div>
+        <div id="gameover-msg" class="subtitle">유다인이 정말 열심히 올라갔어요!</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">오른 계단</span>
+            <span id="go-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">최고 기록</span>
+            <span id="go-best" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">얻은 코인</span>
+            <span id="go-coins" class="stat-val">+0</span>
+          </div>
+        </div>
+
+        <button id="btn-retry" class="btn-primary">🔄 다시 하기</button>
+        <div class="btn-row">
+          <button id="btn-go-shop" class="btn-secondary">🛍️ 상점 가기</button>
+          <button id="btn-go-title" class="btn-secondary">🏠 처음으로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop & Dress-up Modal -->
+    <div id="shop-overlay" class="overlay hidden">
+      <div id="shop-card" class="card">
+        <div class="shop-header">
+          <div class="shop-title">🛍️ 상점 &amp; 꾸미기</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="hud-pill" style="padding:4px 10px; font-size:13px;">
+              <span>🪙</span><span id="shop-coins">15</span>
+            </div>
+            <button id="btn-close-shop" class="close-btn" aria-label="닫기">✕</button>
+          </div>
+        </div>
+
+        <div class="preview-box" style="width:154px; height:154px;">
+          <canvas id="shop-preview-canvas" class="preview-canvas" style="width:154px; height:154px;"></canvas>
+          <div id="shop-char-name" class="char-name-tag">유다인</div>
+        </div>
+
+        <div class="shop-tabs">
+          <button class="shop-tab active" data-tab="outfits">👗 옷</button>
+          <button class="shop-tab" data-tab="headbands">🎀 머리띠</button>
+          <button class="shop-tab" data-tab="characters">👧 캐릭터</button>
+        </div>
+
+        <div id="shop-grid" class="shop-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. GAME DATA: CHARACTERS, OUTFITS, HEADBANDS & SCENIC STAGES
+       ========================================================================= */
+    const CHARACTERS = [
+      {
+        id: 'yudain',
+        name: '유다인',
+        desc: '상큼한 코랄 웨이브 헤어',
+        icon: '🌸',
+        hairStyle: 'wavyLong',
+        hairMain: '#d97a8c',
+        hairLight: '#f6a8b8',
+        hairDark: '#a64d62',
+        eyeTop: '#6b3fa0',
+        eyeMid: '#a76ee8',
+        eyeBot: '#f0c4ff',
+        skin: '#ffe8dc',
+        skinShadow: '#f5ccb8',
+        blush: 'rgba(255, 130, 165, 0.45)'
+      },
+      {
+        id: 'kimhaneul',
+        name: '김하늘',
+        desc: '찰랑이는 하늘빛 생머리',
+        icon: '☁️',
+        hairStyle: 'straightLong',
+        hairMain: '#69b4f5',
+        hairLight: '#a9d8ff',
+        hairDark: '#3f84c9',
+        eyeTop: '#1d4ed8',
+        eyeMid: '#3b82f6',
+        eyeBot: '#bae6fd',
+        skin: '#ffece4',
+        skinShadow: '#f4d0c2',
+        blush: 'rgba(255, 145, 175, 0.4)'
+      },
+      {
+        id: 'leeruby',
+        name: '이루비',
+        desc: '발랄한 체리레드 트윈테일',
+        icon: '🍒',
+        hairStyle: 'twinTails',
+        hairMain: '#e14968',
+        hairLight: '#ff859e',
+        hairDark: '#a82442',
+        eyeTop: '#9f1239',
+        eyeMid: '#f43f5e',
+        eyeBot: '#fecdd3',
+        skin: '#ffe9de',
+        skinShadow: '#f4cbb8',
+        blush: 'rgba(255, 120, 150, 0.48)'
+      },
+      {
+        id: 'hanmint',
+        name: '한민트',
+        desc: '상큼한 민트 단발머리',
+        icon: '🍃',
+        hairStyle: 'bob',
+        hairMain: '#52cfa8',
+        hairLight: '#9bf0d4',
+        hairDark: '#2c9978',
+        eyeTop: '#047857',
+        eyeMid: '#10b981',
+        eyeBot: '#a7f3d0',
+        skin: '#ffede5',
+        skinShadow: '#f5d2c4',
+        blush: 'rgba(255, 145, 170, 0.42)'
+      },
+      {
+        id: 'choibyeori',
+        name: '최별이',
+        desc: '몽환적인 라벤더 포니테일',
+        icon: '⭐',
+        hairStyle: 'ponytail',
+        hairMain: '#d4b4f5',
+        hairLight: '#f3e5ff',
+        hairDark: '#9e76cc',
+        eyeTop: '#b45309',
+        eyeMid: '#f59e0b',
+        eyeBot: '#fef08a',
+        skin: '#ffeae0',
+        skinShadow: '#f4ccb8',
+        blush: 'rgba(255, 140, 175, 0.44)'
+      }
+    ];
+
+    const OUTFITS = [
+      { id: 'basic_ribbon', name: '기본 리본 원피스', price: 0, icon: '👗' },
+      { id: 'pink_princess', name: '핑크 공주 드레스', price: 15, icon: '👑' },
+      { id: 'star_magical', name: '별빛 마법소녀복', price: 25, icon: '✨' },
+      { id: 'sky_sailor', name: '하늘 세일러복', price: 35, icon: '⚓' },
+      { id: 'bear_pajama', name: '포근 곰돌이 파자마', price: 45, icon: '🧸' },
+      { id: 'rainbow_fairy', name: '무지개 요정 드레스', price: 60, icon: '🌈' }
+    ];
+
+    const HEADBANDS = [
+      { id: 'none', name: '없음 (기본)', price: 0, icon: '✨' },
+      { id: 'pink_ribbon', name: '핑크 빅 리본 머리띠', price: 10, icon: '🎀' },
+      { id: 'bunny_ears', name: '폭신 토끼 귀 머리띠', price: 15, icon: '🐰' },
+      { id: 'cat_ears', name: '새침 고양이 귀 머리띠', price: 20, icon: '🐱' },
+      { id: 'mini_crown', name: '반짝이 미니 왕관', price: 30, icon: '👑' },
+      { id: 'flower_crown', name: '봄꽃 화관 머리띠', price: 40, icon: '🌼' },
+      { id: 'angel_halo', name: '천사 빛 링 머리띠', price: 50, icon: '😇' }
+    ];
+
+    const STAGES = [
+      { min: 0,   name: '🌸 벚꽃 파스텔 하늘', top: '#ffd8ec', mid: '#ffeef8', bot: '#dff3ff', stairTop: '#fff0f7', stairSide: '#f5b3d4', starAlpha: 0 },
+      { min: 30,  name: '☁️ 솜사탕 구름 정원', top: '#bde8ff', mid: '#e8f6ff', bot: '#ffe6f4', stairTop: '#ffffff', stairSide: '#a8d4ff', starAlpha: 0 },
+      { min: 60,  name: '🌅 노을빛 하늘',      top: '#ff9a9e', mid: '#fecfef', bot: '#ffe3b3', stairTop: '#fff4e6', stairSide: '#f7a08b', starAlpha: 0.25 },
+      { min: 100, name: '🌌 은하수 별빛 밤하늘', top: '#21194d', mid: '#4b3085', bot: '#8c52a8', stairTop: '#f3e8ff', stairSide: '#a78bfa', starAlpha: 1 },
+      { min: 150, name: '🌈 무지개 오로라',    top: '#1b2b59', mid: '#3a7ca5', bot: '#c77dff', stairTop: '#f0fdf4', stairSide: '#7dd3fc', starAlpha: 0.9 }
+    ];
+
+    /* =========================================================================
+       2. PERSISTENT SAVE DATA (localStorage)
+       ========================================================================= */
+    const STORAGE_KEY = 'yudain_infinite_stairs_save_v1';
+
+    let saveData = {
+      coins: 15,
+      bestScore: 0,
+      selectedChar: 'yudain',
+      equippedOutfit: 'basic_ribbon',
+      equippedHeadband: 'none',
+      ownedOutfits: ['basic_ribbon'],
+      ownedHeadbands: ['none']
+    };
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          saveData = {
+            ...saveData,
+            ...parsed,
+            ownedOutfits: Array.isArray(parsed.ownedOutfits) ? parsed.ownedOutfits : ['basic_ribbon'],
+            ownedHeadbands: Array.isArray(parsed.ownedHeadbands) ? parsed.ownedHeadbands : ['none']
+          };
+          if (!CHARACTERS.some(c => c.id === saveData.selectedChar)) {
+            saveData.selectedChar = 'yudain';
+          }
+        }
+      } catch (e) {
+        // Fallback to defaults if storage is unavailable
+      }
+    }
+
+    function persistSaveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    /* =========================================================================
+       3. WEB AUDIO API SYNTHESIZER (Normal + ASMR + Rain Ambience)
+       ========================================================================= */
+    const AudioEngine = {
+      ctx: null,
+      rainNode: null,
+      rainGain: null,
+      rainActive: false,
+      musicBoxIdx: 0,
+      // Soothing pentatonic melody (C5, D5, E5, G5, A5, C6...)
+      melody: [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33],
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      },
+
+      playStep(isAsmr, theme) {
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        if (!isAsmr) {
+          // Cute light pop for normal mode
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+          return;
+        }
+
+        // ASMR Themes
+        if (theme === 'wood') {
+          // Warm wooden block tap + hollow resonance
+          const osc = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const pitch = 290 + Math.random() * 55;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.055);
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(pitch * 2.1, now);
+          osc2.frequency.exponentialRampToValueAtTime(pitch * 1.3, now + 0.03);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          osc2.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.09);
+          osc2.stop(now + 0.09);
+        } else if (theme === 'water') {
+          // Soft water droplet plop with upward pitch sweep
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const base = 360 + Math.random() * 90;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 2.4, now + 0.075);
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (theme === 'glass') {
+          // Delicate crystal glass chime
+          const freqs = [1318.5, 1567.98, 1760, 2093, 2349.3];
+          const f = freqs[Math.floor(Math.random() * freqs.length)];
+          const osc = this.ctx.createOscillator();
+          const overtone = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          overtone.type = 'sine';
+          overtone.frequency.setValueAtTime(f * 2.756, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+          osc.connect(gain);
+          overtone.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + 0.46);
+          overtone.stop(now + 0.46);
+        } else if (theme === 'musicbox') {
+          // Gentle music-box pentatonic melody
+          const f = this.melody[this.musicBoxIdx % this.melody.length];
+          this.musicBoxIdx++;
+          const osc = this.ctx.createOscillator();
+          const harmonic = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          harmonic.type = 'triangle';
+          harmonic.frequency.setValueAtTime(f * 2, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.6);
+          osc.connect(gain);
+          harmonic.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          harmonic.start(now);
+          osc.stop(now + 0.62);
+          harmonic.stop(now + 0.62);
+        }
+      },
+
+      playCoin(isDiamond) {
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = isDiamond ? [880, 1174.66, 1567.98] : [987.77, 1318.51];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.13, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.24);
+        });
+      },
+
+      playBuy() {
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.15, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.27);
+        });
+      },
+
+      playFail() {
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.28);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      },
+
+      toggleRain(forceOff = false) {
+        this.unlock();
+        if (!this.ctx) return false;
+        if (this.rainActive || forceOff) {
+          if (this.rainGain) {
+            try {
+              this.rainGain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.2);
+              const nodeRef = this.rainNode;
+              setTimeout(() => { try { nodeRef && nodeRef.stop(); } catch (e) {} }, 250);
+            } catch (e) {}
+          }
+          this.rainNode = null;
+          this.rainGain = null;
+          this.rainActive = false;
+          return false;
+        } else {
+          // Generate soft filtered pink-ish rain noise
+          const bufferSize = this.ctx.sampleRate * 2;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2 + white * 0.015) * 0.45;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 1150;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.11, this.ctx.currentTime + 0.4);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+
+          this.rainNode = src;
+          this.rainGain = gain;
+          this.rainActive = true;
+          return true;
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. DETAILED ANIME CHARACTER RENDERER (Canvas 2D)
+       ========================================================================= */
+    function drawAnimeCharacter(ctx, x, y, scale, charId, outfitId, headbandId, state = {}) {
+      const char = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+      const facing = state.facing || 1; // 1 = right, -1 = left
+      const t = state.time || 0;
+      const hop = state.hop || 0; // 0..1 jump arc
+      const mood = state.mood || 'happy'; // 'happy' | 'excited' | 'surprised'
+      const tilt = state.tilt || 0;
+
+      const sway = Math.sin(t * 4.5) * 2.5 + hop * 4;
+      const breathe = Math.sin(t * 3.2) * 1.2;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * facing, scale);
+      ctx.rotate(tilt);
+
+      // Soft ground shadow (only when not tumbling)
+      if (!state.hideShadow) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(140, 80, 130, 0.18)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 18 * (1 - hop * 0.25), 5.5 * (1 - hop * 0.25), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Slight vertical bounce
+      ctx.translate(0, -hop * 16 + breathe * 0.5);
+
+      /* --- 1. BACK HAIR --- */
+      ctx.save();
+      ctx.fillStyle = char.hairMain;
+      ctx.strokeStyle = char.hairDark;
+      ctx.lineWidth = 1.6;
+
+      if (char.hairStyle === 'wavyLong') {
+        // 유다인: Lush wavy long hair
+        ctx.beginPath();
+        ctx.moveTo(-22, -48);
+        ctx.bezierCurveTo(-30, -30, -32 - sway * 0.4, -10, -24 - sway * 0.6, -2);
+        ctx.quadraticCurveTo(-12, 4, 0, 1);
+        ctx.quadraticCurveTo(12, 4, 24 - sway * 0.4, -2);
+        ctx.bezierCurveTo(30, -12, 28, -32, 22, -48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (char.hairStyle === 'straightLong') {
+        // 김하늘: Silky long straight hair
+        ctx.beginPath();
+        ctx.moveTo(-21, -48);
+        ctx.lineTo(-25 - sway * 0.4, 2);
+        ctx.quadraticCurveTo(0, 6, 23 - sway * 0.3, 2);
+        ctx.lineTo(21, -48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (char.hairStyle === 'twinTails') {
+        // 이루비: Bouncy twin-tails
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          ctx.moveTo(side * 18, -56);
+          ctx.bezierCurveTo(side * 34, -52, side * 38 - sway * 0.5, -24, side * 28 - sway * 0.7, -8);
+          ctx.quadraticCurveTo(side * 20, -14, side * 20, -36);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Twin-tail hair ties
+          ctx.fillStyle = '#fff0f5';
+          ctx.beginPath();
+          ctx.arc(side * 19, -54, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = char.hairMain;
+        });
+      } else if (char.hairStyle === 'bob') {
+        // 한민트: Cute rounded bob
+        ctx.beginPath();
+        ctx.moveTo(-22, -52);
+        ctx.bezierCurveTo(-28, -36, -24, -24, -15, -24);
+        ctx.lineTo(15, -24);
+        ctx.bezierCurveTo(24, -24, 28, -36, 22, -52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (char.hairStyle === 'ponytail') {
+        // 최별이: Dreamy high ponytail
+        ctx.beginPath();
+        ctx.moveTo(-12, -64);
+        ctx.bezierCurveTo(-34, -64, -38 - sway * 0.7, -30, -24 - sway, -8);
+        ctx.quadraticCurveTo(-14, -20, -14, -46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Star ribbon tie
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(-14, -62, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      /* --- 2. LEGS & SHOES --- */
+      const legSwing = Math.sin(hop * Math.PI) * 5;
+      ctx.save();
+      // Left leg
+      ctx.fillStyle = char.skin;
+      ctx.beginPath();
+      ctx.roundRect(-9, -14 - legSwing * 0.4, 6.5, 13, 3);
+      ctx.fill();
+      // Right leg
+      ctx.beginPath();
+      ctx.roundRect(2.5, -14 + legSwing * 0.3, 6.5, 13, 3);
+      ctx.fill();
+
+      // Cute socks & Mary Jane shoes
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9, -6 - legSwing * 0.4, 6.5, 4);
+      ctx.fillRect(2.5, -6 + legSwing * 0.3, 6.5, 4);
+
+      const shoeColor = outfitId === 'sky_sailor' ? '#3b82f6' : outfitId === 'bear_pajama' ? '#b07d56' : '#ff6ba9';
+      ctx.fillStyle = shoeColor;
+      ctx.beginPath();
+      ctx.ellipse(-5.5, -1 - legSwing * 0.4, 5, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, -1 + legSwing * 0.3, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      /* --- 3. OUTFIT / DRESS --- */
+      drawOutfit(ctx, outfitId, char.skin, hop);
+
+      /* --- 4. HEAD & FACE --- */
+      ctx.save();
+      // Neck
+      ctx.fillStyle = char.skinShadow;
+      ctx.fillRect(-3.5, -34, 7, 7);
+
+      // Anime Head Shape (soft rounded chin)
+      ctx.fillStyle = char.skin;
+      ctx.strokeStyle = '#d9a796';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-20, -54);
+      ctx.bezierCurveTo(-21, -38, -11, -31, 0, -31);
+      ctx.bezierCurveTo(11, -31, 21, -38, 20, -54);
+      ctx.bezierCurveTo(20, -70, -20, -70, -20, -54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Rosy Blush
+      ctx.fillStyle = char.blush;
+      ctx.beginPath();
+      ctx.ellipse(-11.5, -40.5, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(11.5, -40.5, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy Layered Anime Eyes
+      drawAnimeEye(ctx, -8.5, -46.5, char, mood);
+      drawAnimeEye(ctx, 8.5, -46.5, char, mood);
+
+      // Cute Mouth
+      ctx.strokeStyle = '#c46b78';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      if (mood === 'surprised') {
+        ctx.fillStyle = '#ff8fa3';
+        ctx.beginPath();
+        ctx.ellipse(0.5, -36.5, 2.8, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (mood === 'excited') {
+        ctx.fillStyle = '#ff8fa3';
+        ctx.beginPath();
+        ctx.arc(0.5, -37.5, 3.6, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0.5, -38, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      /* --- 5. FRONT HAIR, BANGS & GLOSSY SHEEN --- */
+      ctx.save();
+      ctx.fillStyle = char.hairMain;
+      ctx.strokeStyle = char.hairDark;
+      ctx.lineWidth = 1.5;
+
+      // Top hair dome
+      ctx.beginPath();
+      ctx.arc(0, -53, 21.5, Math.PI * 1.02, Math.PI * -0.02);
+      ctx.lineTo(22, -43);
+      ctx.quadraticCurveTo(17, -46, 15, -53);
+      // Center bangs
+      ctx.quadraticCurveTo(10, -45, 7, -46);
+      ctx.quadraticCurveTo(4, -53, 1, -45);
+      ctx.quadraticCurveTo(-3, -53, -7, -46);
+      ctx.quadraticCurveTo(-11, -45, -15, -53);
+      ctx.quadraticCurveTo(-18, -46, -22, -43);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Side locks framing face
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(side * 19, -52);
+        ctx.quadraticCurveTo(side * 23, -38, side * 16, -28);
+        ctx.quadraticCurveTo(side * 14, -38, side * 16, -50);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Glossy Anime Hair Halo Sheen
+      ctx.strokeStyle = char.hairLight;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, -53, 15, Math.PI * 1.18, Math.PI * 1.42);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -53, 15, Math.PI * 1.56, Math.PI * 1.78);
+      ctx.stroke();
+      ctx.restore();
+
+      /* --- 6. HEADBAND ACCESSORY --- */
+      drawHeadband(ctx, headbandId, t);
+
+      ctx.restore();
+    }
+
+    function drawAnimeEye(ctx, cx, cy, char, mood) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // White sclera
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.2, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Iris gradient
+      const grad = ctx.createLinearGradient(0, -5, 0, 5);
+      grad.addColorStop(0, char.eyeTop);
+      grad.addColorStop(0.55, char.eyeMid);
+      grad.addColorStop(1, char.eyeBot);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0.4, 0.3, 4.1, 5.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pupil
+      ctx.fillStyle = '#241332';
+      ctx.beginPath();
+      ctx.ellipse(0.4, 0.2, 2.0, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Multiple glossy white anime highlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-1.3, -2.0, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(1.9, 1.8, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(1.7, -1.6, 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Upper Eyelash curve
+      ctx.strokeStyle = '#331d2c';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0.5, 5.4, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawOutfit(ctx, outfitId, skinColor, hop) {
+      ctx.save();
+      const armLift = hop * 0.45;
+
+      // Cute arms
+      ctx.strokeStyle = skinColor;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, -27);
+      ctx.lineTo(-16, -18 - armLift * 10);
+      ctx.moveTo(10, -27);
+      ctx.lineTo(16, -18 - armLift * 10);
+      ctx.stroke();
+
+      if (outfitId === 'basic_ribbon') {
+        // 기본 리본 원피스
+        ctx.fillStyle = '#ff9ec7';
+        ctx.strokeStyle = '#e06399';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-9, -30);
+        ctx.lineTo(9, -30);
+        ctx.lineTo(16, -10);
+        ctx.quadraticCurveTo(0, -7, -16, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // White collar & ribbon
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -29, 5, 0, Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#ff4d94';
+        ctx.beginPath();
+        ctx.arc(0, -25, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (outfitId === 'pink_princess') {
+        // 핑크 공주 드레스
+        const grad = ctx.createLinearGradient(0, -30, 0, -8);
+        grad.addColorStop(0, '#ff85c0');
+        grad.addColorStop(1, '#ffd1e8');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#d64b8c';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -30);
+        ctx.lineTo(10, -30);
+        ctx.bezierCurveTo(20, -20, 22, -11, 18, -9);
+        ctx.quadraticCurveTo(0, -5, -18, -9);
+        ctx.bezierCurveTo(-22, -11, -20, -20, -10, -30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Lace trim
+        ctx.fillStyle = '#ffffff';
+        for (let i = -14; i <= 14; i += 7) {
+          ctx.beginPath();
+          ctx.arc(i, -9.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Gold heart brooch
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(0, -25, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (outfitId === 'star_magical') {
+        // 별빛 마법소녀복
+        ctx.fillStyle = '#9b6bff';
+        ctx.strokeStyle = '#6c3fd1';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -30);
+        ctx.lineTo(10, -30);
+        ctx.lineTo(17, -10);
+        ctx.quadraticCurveTo(0, -7, -17, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // White bodice & golden star
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-7, -30);
+        ctx.lineTo(7, -30);
+        ctx.lineTo(5, -20);
+        ctx.lineTo(-5, -20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffe066';
+        drawMiniStar(ctx, 0, -24, 4.2);
+      } else if (outfitId === 'sky_sailor') {
+        // 하늘 세일러복
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#6ba3e8';
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(-9, -30, 18, 12);
+        ctx.strokeRect(-9, -30, 18, 12);
+        // Pleated sky skirt
+        ctx.fillStyle = '#5da9ff';
+        ctx.beginPath();
+        ctx.moveTo(-10, -19);
+        ctx.lineTo(10, -19);
+        ctx.lineTo(16, -9);
+        ctx.lineTo(-16, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Sailor collar & red tie
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.moveTo(-10, -30);
+        ctx.lineTo(10, -30);
+        ctx.lineTo(0, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff4d6d';
+        ctx.beginPath();
+        ctx.arc(0, -23, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (outfitId === 'bear_pajama') {
+        // 포근 곰돌이 파자마
+        ctx.fillStyle = '#e6b89c';
+        ctx.strokeStyle = '#b07d56';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-13, -30, 26, 21, 8);
+        ctx.fill();
+        ctx.stroke();
+        // Cream belly patch
+        ctx.fillStyle = '#fff5e6';
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 7.5, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Cute bear buttons
+        ctx.fillStyle = '#8c5a3c';
+        ctx.beginPath();
+        ctx.arc(0, -25, 1.8, 0, Math.PI * 2);
+        ctx.arc(0, -19, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (outfitId === 'rainbow_fairy') {
+        // 무지개 요정 드레스 (with translucent fairy wings!)
+        ctx.save();
+        ctx.fillStyle = 'rgba(220, 245, 255, 0.72)';
+        ctx.strokeStyle = '#b8e0ff';
+        ctx.lineWidth = 1.2;
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          ctx.ellipse(side * 16, -24, 11, 6, side * -0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        const grad = ctx.createLinearGradient(-15, -30, 15, -10);
+        grad.addColorStop(0, '#ff99c8');
+        grad.addColorStop(0.35, '#fcf6bd');
+        grad.addColorStop(0.7, '#a9def9');
+        grad.addColorStop(1, '#e4c1f9');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#d896ff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -30);
+        ctx.lineTo(10, -30);
+        ctx.lineTo(18, -9);
+        ctx.quadraticCurveTo(0, -5, -18, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawHeadband(ctx, headbandId, t) {
+      if (!headbandId || headbandId === 'none') return;
+      ctx.save();
+
+      if (headbandId === 'pink_ribbon') {
+        // 핑크 빅 리본 머리띠
+        ctx.strokeStyle = '#ff66a8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -53, 21.5, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff66a8';
+        ctx.strokeStyle = '#d13478';
+        ctx.lineWidth = 1.3;
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          ctx.ellipse(side * 9, -74, 9, 5.5, side * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.fillStyle = '#ffb3d9';
+        ctx.beginPath();
+        ctx.arc(0, -73, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (headbandId === 'bunny_ears') {
+        // 폭신 토끼 귀 머리띠
+        [-1, 1].forEach(side => {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#e6b8cc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(side * 10, -82, 5.5, 13, side * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffb3d1';
+          ctx.beginPath();
+          ctx.ellipse(side * 10, -82, 2.8, 8.5, side * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (headbandId === 'cat_ears') {
+        // 새침 고양이 귀 머리띠
+        [-1, 1].forEach(side => {
+          ctx.fillStyle = '#3b2c35';
+          ctx.strokeStyle = '#1f151b';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(side * 6, -71);
+          ctx.lineTo(side * 17, -83);
+          ctx.lineTo(side * 18, -66);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ff8fab';
+          ctx.beginPath();
+          ctx.moveTo(side * 9, -71);
+          ctx.lineTo(side * 15.5, -79);
+          ctx.lineTo(side * 16, -68);
+          ctx.closePath();
+          ctx.fill();
+        });
+      } else if (headbandId === 'mini_crown') {
+        // 반짝이 미니 왕관
+        ctx.fillStyle = '#ffd166';
+        ctx.strokeStyle = '#d99a1e';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -71);
+        ctx.lineTo(-12, -83);
+        ctx.lineTo(-5, -77);
+        ctx.lineTo(0, -86);
+        ctx.lineTo(5, -77);
+        ctx.lineTo(12, -83);
+        ctx.lineTo(10, -71);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Ruby jewel
+        ctx.fillStyle = '#ff4d88';
+        ctx.beginPath();
+        ctx.arc(0, -75, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (headbandId === 'flower_crown') {
+        // 봄꽃 화관 머리띠
+        const colors = ['#ff8fab', '#ffe066', '#a8dadc', '#c77dff', '#ff99c8'];
+        for (let i = 0; i < 5; i++) {
+          const ang = Math.PI * 1.18 + (i / 4) * Math.PI * 0.64;
+          const fx = Math.cos(ang) * 21;
+          const fy = -53 + Math.sin(ang) * 21;
+          ctx.fillStyle = colors[i];
+          ctx.beginPath();
+          ctx.arc(fx, fy, 4.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff3b0';
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (headbandId === 'angel_halo') {
+        // 천사 빛 링 머리띠 (floating golden glow)
+        const floatY = Math.sin(t * 4) * 2;
+        ctx.strokeStyle = '#ffe066';
+        ctx.lineWidth = 3.2;
+        ctx.shadowColor = '#fff3b0';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.ellipse(0, -83 + floatY, 14, 4.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawMiniStar(ctx, cx, cy, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.45;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = cx + Math.cos(a) * rad;
+        const py = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /* =========================================================================
+       5. GAME STATE & CORE LOGIC
+       ========================================================================= */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const STAIR_DX = 64;
+    const STAIR_DY = 38;
+    const STAIR_W = 74;
+    const STAIR_H = 22;
+
+    let gameState = {
+      status: 'title', // 'title' | 'playing' | 'falling' | 'gameover'
+      mode: 'normal',  // 'normal' | 'asmr'
+      asmrTheme: 'wood',
+      score: 0,
+      runCoins: 0,
+      energy: 100,
+      stairs: [],
+      playerIdx: 0,
+      playerFacing: 1, // 1 = right, -1 = left
+      playerX: 0,
+      playerY: 0,
+      fromX: 0,
+      fromY: 0,
+      targetX: 0,
+      targetY: 0,
+      hopProgress: 1,
+      fallVx: 0,
+      fallVy: 0,
+      fallTilt: 0,
+      camX: 0,
+      camY: 0,
+      particles: [],
+      ripples: [],
+      floatingTexts: [],
+      clouds: [],
+      stars: [],
+      time: 0
+    };
+
+    function initBackgroundProps() {
+      gameState.clouds = [];
+      for (let i = 0; i < 8; i++) {
+        gameState.clouds.push({
+          x: Math.random() * 500,
+          y: Math.random() * 700,
+          scale: 0.6 + Math.random() * 0.8,
+          speed: 6 + Math.random() * 10
+        });
+      }
+      gameState.stars = [];
+      for (let i = 0; i < 45; i++) {
+        gameState.stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.75,
+          r: 1 + Math.random() * 2.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function generateInitialStairs() {
+      gameState.stairs = [];
+      // Stair 0 is starting platform
+      gameState.stairs.push({ x: 0, y: 0, dirFromPrev: 1, coin: null });
+      let curX = 0;
+      let curY = 0;
+      let lastDir = 1;
+      let streak = 0;
+
+      for (let i = 1; i <= 40; i++) {
+        // First stair always goes right so player starts intuitively
+        let dir;
+        if (i === 1) {
+          dir = 1;
+        } else {
+          // Balanced zigzag probability
+          const flipChance = streak >= 4 ? 0.85 : 0.36;
+          dir = Math.random() < flipChance ? -lastDir : lastDir;
+        }
+        streak = (dir === lastDir) ? streak + 1 : 1;
+        lastDir = dir;
+
+        curX += dir * STAIR_DX;
+        curY -= STAIR_DY;
+
+        let coin = null;
+        if (i >= 2) {
+          const r = Math.random();
+          if (r < 0.06) coin = 'diamond';
+          else if (r < 0.41) coin = 'gold';
+        }
+        gameState.stairs.push({ x: curX, y: curY, dirFromPrev: dir, coin });
+      }
+    }
+
+    function extendStairsIfNeeded() {
+      while (gameState.stairs.length - gameState.playerIdx < 28) {
+        const prev = gameState.stairs[gameState.stairs.length - 1];
+        const prev2 = gameState.stairs[gameState.stairs.length - 2];
+        const lastDir = prev.dirFromPrev;
+        const sameStreak = prev2 && prev2.dirFromPrev === lastDir ? 2 : 1;
+        const flipChance = sameStreak >= 2 ? 0.48 : 0.35;
+        const dir = Math.random() < flipChance ? -lastDir : lastDir;
+
+        const r = Math.random();
+        let coin = null;
+        if (r < 0.06) coin = 'diamond';
+        else if (r < 0.41) coin = 'gold';
+
+        gameState.stairs.push({
+          x: prev.x + dir * STAIR_DX,
+          y: prev.y - STAIR_DY,
+          dirFromPrev: dir,
+          coin
+        });
+      }
+    }
+
+    function startNewGame() {
+      AudioEngine.unlock();
+      generateInitialStairs();
+      gameState.status = 'playing';
+      gameState.score = 0;
+      gameState.runCoins = 0;
+      gameState.energy = 100;
+      gameState.playerIdx = 0;
+      gameState.playerFacing = 1;
+      gameState.playerX = 0;
+      gameState.playerY = 0;
+      gameState.fromX = 0;
+      gameState.fromY = 0;
+      gameState.targetX = 0;
+      gameState.targetY = 0;
+      gameState.hopProgress = 1;
+      gameState.fallTilt = 0;
+      gameState.camX = 0;
+      gameState.camY = -40;
+      gameState.particles = [];
+      gameState.ripples = [];
+      gameState.floatingTexts = [];
+
+      document.getElementById('title-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      document.getElementById('shop-overlay').classList.add('hidden');
+
+      updateHUD();
+      updateStepHints();
+    }
+
+    function performMove(isTurn) {
+      if (gameState.status !== 'playing') return;
+      AudioEngine.unlock();
+
+      if (isTurn) {
+        gameState.playerFacing = -gameState.playerFacing;
+      }
+
+      const nextStair = gameState.stairs[gameState.playerIdx + 1];
+      if (!nextStair) return;
+
+      // Check if player's facing direction matches the next stair's direction
+      if (gameState.playerFacing === nextStair.dirFromPrev) {
+        // Success! Climb 1 stair
+        gameState.playerIdx++;
+        gameState.score++;
+        gameState.fromX = gameState.playerX;
+        gameState.fromY = gameState.playerY;
+        gameState.targetX = nextStair.x;
+        gameState.targetY = nextStair.y;
+        gameState.hopProgress = 0;
+
+        // Refill energy in Normal mode
+        if (gameState.mode === 'normal') {
+          gameState.energy = Math.min(100, gameState.energy + 18);
+        }
+
+        // Play Step Sound
+        AudioEngine.playStep(gameState.mode === 'asmr', gameState.asmrTheme);
+
+        // Sparkle Trail
+        spawnSparkles(nextStair.x, nextStair.y - 10, 6, '#ffb3d9');
+
+        // ASMR Visual Ripples & Music Notes
+        if (gameState.mode === 'asmr') {
+          gameState.ripples.push({
+            x: nextStair.x,
+            y: nextStair.y,
+            r: 10,
+            alpha: 0.85,
+            color: gameState.asmrTheme === 'water' ? '#7dd3fc' : gameState.asmrTheme === 'glass' ? '#d8b4fe' : '#f9a8d4'
+          });
+          if (Math.random() < 0.6) {
+            const notes = ['♪', '♫', '✨', '🌸'];
+            gameState.floatingTexts.push({
+              x: nextStair.x + (Math.random() - 0.5) * 30,
+              y: nextStair.y - 45,
+              text: notes[Math.floor(Math.random() * notes.length)],
+              color: '#a855f7',
+              life: 1
+            });
+          }
+        }
+
+        // Coin Pickup Check
+        if (nextStair.coin) {
+          const isDiamond = nextStair.coin === 'diamond';
+          const val = isDiamond ? 5 : 1;
+          saveData.coins += val;
+          gameState.runCoins += val;
+          nextStair.coin = null;
+          persistSaveData();
+
+          AudioEngine.playCoin(isDiamond);
+          spawnSparkles(nextStair.x, nextStair.y - 24, isDiamond ? 14 : 8, isDiamond ? '#ff66b2' : '#ffd166');
+          gameState.floatingTexts.push({
+            x: nextStair.x,
+            y: nextStair.y - 52,
+            text: isDiamond ? '💎 +5' : '🪙 +1',
+            color: isDiamond ? '#ff2e93' : '#d98a00',
+            life: 1
+          });
+        }
+
+        // Update Best Score
+        if (gameState.score > saveData.bestScore) {
+          saveData.bestScore = gameState.score;
+          persistSaveData();
+        }
+
+        extendStairsIfNeeded();
+        updateHUD(true);
+        updateStepHints();
+      } else {
+        // Wrong direction -> Cute slip & tumble!
+        triggerFail(gameState.playerFacing);
+      }
+    }
+
+    function triggerFail(dir) {
+      gameState.status = 'falling';
+      gameState.fallVx = dir * 130;
+      gameState.fallVy = -190;
+      gameState.fallTilt = 0;
+      AudioEngine.playFail();
+      hideStepHints();
+
+      setTimeout(() => {
+        if (gameState.status === 'falling') {
+          showGameOver();
+        }
+      }, 650);
+    }
+
+    function showGameOver() {
+      gameState.status = 'gameover';
+      const char = CHARACTERS.find(c => c.id === saveData.selectedChar) || CHARACTERS[0];
+      document.getElementById('gameover-msg').textContent = `${char.name}이(가) ${gameState.score}계단이나 올라갔어요!`;
+      document.getElementById('go-score').textContent = gameState.score;
+      document.getElementById('go-best').textContent = saveData.bestScore;
+      document.getElementById('go-coins').textContent = `+${gameState.runCoins}`;
+      document.getElementById('gameover-overlay').classList.remove('hidden');
+    }
+
+    function spawnSparkles(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 90;
+        gameState.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 30,
+          size: 3 + Math.random() * 4,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    /* =========================================================================
+       6. HUD, HINTS & STAGE HELPERS
+       ========================================================================= */
+    function getCurrentStage(score) {
+      let stage = STAGES[0];
+      for (const s of STAGES) {
+        if (score >= s.min) stage = s;
+      }
+      return stage;
+    }
+
+    function updateHUD(popScore = false) {
+      const counter = document.getElementById('step-counter');
+      counter.textContent = gameState.score;
+      if (popScore) {
+        counter.classList.remove('pop');
+        void counter.offsetWidth;
+        counter.classList.add('pop');
+        setTimeout(() => counter.classList.remove('pop'), 120);
+      }
+
+      document.getElementById('hud-coins').textContent = saveData.coins;
+      document.getElementById('hud-best').textContent = saveData.bestScore;
+      document.getElementById('shop-coins').textContent = saveData.coins;
+
+      const stage = getCurrentStage(gameState.score);
+      document.getElementById('stage-badge').textContent = stage.name;
+
+      // Toggle Energy Bar vs ASMR Bar
+      const isAsmr = gameState.mode === 'asmr';
+      document.getElementById('energy-wrap').style.display = isAsmr ? 'none' : 'block';
+      document.getElementById('asmr-bar').classList.toggle('visible', isAsmr);
+
+      const quickBtn = document.getElementById('btn-quick-asmr');
+      quickBtn.classList.toggle('asmr-active', isAsmr);
+      quickBtn.textContent = isAsmr ? '🎧 ASMR ON' : '🎧 ASMR';
+    }
+
+    function updateStepHints() {
+      const hintTurn = document.getElementById('hint-turn');
+      const hintClimb = document.getElementById('hint-climb');
+      if (gameState.status !== 'playing' || gameState.score >= 3) {
+        hintTurn.classList.remove('show');
+        hintClimb.classList.remove('show');
+        return;
+      }
+      const nextStair = gameState.stairs[gameState.playerIdx + 1];
+      if (!nextStair) return;
+      const needTurn = nextStair.dirFromPrev !== gameState.playerFacing;
+      hintTurn.classList.toggle('show', needTurn);
+      hintClimb.classList.toggle('show', !needTurn);
+    }
+
+    function hideStepHints() {
+      document.getElementById('hint-turn').classList.remove('show');
+      document.getElementById('hint-climb').classList.remove('show');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    /* =========================================================================
+       7. SHOP & LIVE PREVIEW RENDERING
+       ========================================================================= */
+    let currentShopTab = 'outfits';
+
+    function openShop() {
+      document.getElementById('shop-overlay').classList.remove('hidden');
+      renderShopGrid();
+      updateHUD();
+    }
+
+    function closeShop() {
+      document.getElementById('shop-overlay').classList.add('hidden');
+      updateCharNameTags();
+    }
+
+    function updateCharNameTags() {
+      const char = CHARACTERS.find(c => c.id === saveData.selectedChar) || CHARACTERS[0];
+      document.getElementById('title-char-name').textContent = char.name;
+      document.getElementById('shop-char-name').textContent = char.name;
+    }
+
+    function renderShopGrid() {
+      const grid = document.getElementById('shop-grid');
+      grid.innerHTML = '';
+
+      if (currentShopTab === 'outfits') {
+        OUTFITS.forEach(item => {
+          const owned = saveData.ownedOutfits.includes(item.id);
+          const equipped = saveData.equippedOutfit === item.id;
+          const card = document.createElement('div');
+          card.className = 'shop-item' + (equipped ? ' equipped' : '');
+          card.innerHTML = `
+            <div class="item-icon">${item.icon}</div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-badge ${equipped ? 'badge-equipped' : owned ? 'badge-owned' : 'badge-price'}">
+              ${equipped ? '착용 중 ✨' : owned ? '입기' : `🪙 ${item.price}`}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (owned) {
+              saveData.equippedOutfit = item.id;
+              persistSaveData();
+              AudioEngine.playStep(false);
+              showToast(`${item.name}을(를) 입었어요!`);
+              renderShopGrid();
+            } else if (saveData.coins >= item.price) {
+              saveData.coins -= item.price;
+              saveData.ownedOutfits.push(item.id);
+              saveData.equippedOutfit = item.id;
+              persistSaveData();
+              AudioEngine.playBuy();
+              showToast(`🎉 ${item.name} 구매 완료!`);
+              updateHUD();
+              renderShopGrid();
+            } else {
+              AudioEngine.playFail();
+              showToast(`코인이 ${item.price - saveData.coins}개 더 필요해요 🪙`);
+            }
+          });
+          grid.appendChild(card);
+        });
+      } else if (currentShopTab === 'headbands') {
+        HEADBANDS.forEach(item => {
+          const owned = saveData.ownedHeadbands.includes(item.id);
+          const equipped = saveData.equippedHeadband === item.id;
+          const card = document.createElement('div');
+          card.className = 'shop-item' + (equipped ? ' equipped' : '');
+          card.innerHTML = `
+            <div class="item-icon">${item.icon}</div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-badge ${equipped ? 'badge-equipped' : owned ? 'badge-owned' : 'badge-price'}">
+              ${equipped ? '착용 중 ✨' : owned ? '착용하기' : `🪙 ${item.price}`}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (owned) {
+              saveData.equippedHeadband = item.id;
+              persistSaveData();
+              AudioEngine.playStep(false);
+              showToast(`${item.name}을(를) 착용했어요!`);
+              renderShopGrid();
+            } else if (saveData.coins >= item.price) {
+              saveData.coins -= item.price;
+              saveData.ownedHeadbands.push(item.id);
+              saveData.equippedHeadband = item.id;
+              persistSaveData();
+              AudioEngine.playBuy();
+              showToast(`🎉 ${item.name} 구매 완료!`);
+              updateHUD();
+              renderShopGrid();
+            } else {
+              AudioEngine.playFail();
+              showToast(`코인이 ${item.price - saveData.coins}개 더 필요해요 🪙`);
+            }
+          });
+          grid.appendChild(card);
+        });
+      } else if (currentShopTab === 'characters') {
+        CHARACTERS.forEach(char => {
+          const selected = saveData.selectedChar === char.id;
+          const card = document.createElement('div');
+          card.className = 'shop-item' + (selected ? ' equipped' : '');
+          card.innerHTML = `
+            <div class="item-icon">${char.icon}</div>
+            <div class="item-name">${char.name}</div>
+            <div style="font-size:11px; color:#8f628c;">${char.desc}</div>
+            <div class="item-badge ${selected ? 'badge-equipped' : 'badge-owned'}">
+              ${selected ? '선택됨 💖' : '선택하기'}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            saveData.selectedChar = char.id;
+            persistSaveData();
+            AudioEngine.playBuy();
+            updateCharNameTags();
+            showToast(`${char.name} 캐릭터로 변경했어요! ✨`);
+            renderShopGrid();
+          });
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function renderPreviewCanvas(canvasId) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      const pctx = c.getContext('2d');
+      pctx.save();
+      pctx.scale(dpr, dpr);
+      pctx.clearRect(0, 0, rect.width, rect.height);
+
+      // Floating mini sparkles behind preview character
+      for (let i = 0; i < 4; i++) {
+        const ang = gameState.time * 1.2 + i * 1.6;
+        const sx = rect.width / 2 + Math.cos(ang) * 52;
+        const sy = rect.height / 2 - 12 + Math.sin(ang * 1.3) * 34;
+        pctx.fillStyle = i % 2 === 0 ? 'rgba(255, 160, 210, 0.7)' : 'rgba(255, 220, 110, 0.8)';
+        drawMiniStar(pctx, sx, sy, 4 + Math.sin(gameState.time * 4 + i) * 1.5);
+      }
+
+      drawAnimeCharacter(
+        pctx,
+        rect.width / 2,
+        rect.height * 0.78,
+        1.25,
+        saveData.selectedChar,
+        saveData.equippedOutfit,
+        saveData.equippedHeadband,
+        { facing: 1, time: gameState.time, hop: 0, mood: 'happy' }
+      );
+      pctx.restore();
+    }
+
+    /* =========================================================================
+       8. MAIN CANVAS RENDERING & ANIMATION LOOP
+       ========================================================================= */
+    function resizeGameCanvas() {
+      const container = document.getElementById('app-container');
+      const dpr = window.devicePixelRatio || 1;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    let lastFrameTime = 0;
+
+    function update(dt) {
+      gameState.time += dt;
+
+      // Update clouds
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      for (const cl of gameState.clouds) {
+        cl.x += cl.speed * dt;
+        if (cl.x > w + 90) cl.x = -90;
+      }
+
+      // Player Hop Interpolation
+      if (gameState.status === 'playing') {
+        if (gameState.hopProgress < 1) {
+          gameState.hopProgress = Math.min(1, gameState.hopProgress + dt * 9.5);
+          const p = gameState.hopProgress;
+          gameState.playerX = gameState.fromX + (gameState.targetX - gameState.fromX) * p;
+          gameState.playerY = gameState.fromY + (gameState.targetY - gameState.fromY) * p;
+        }
+
+        // Smooth camera tracking
+        gameState.camX += (gameState.playerX - gameState.camX) * Math.min(1, dt * 8);
+        gameState.camY += (gameState.playerY - 40 - gameState.camY) * Math.min(1, dt * 8);
+
+        // Energy drain in Normal Mode (starts gently after step 1)
+        if (gameState.mode === 'normal' && gameState.score > 0) {
+          const drainRate = 11 + Math.min(16, gameState.score * 0.14);
+          gameState.energy -= drainRate * dt;
+          if (gameState.energy <= 0) {
+            gameState.energy = 0;
+            triggerFail(gameState.playerFacing);
+          }
+          document.getElementById('energy-fill').style.width = `${Math.max(0, gameState.energy)}%`;
+        }
+      } else if (gameState.status === 'falling') {
+        gameState.fallVy += 780 * dt;
+        gameState.playerX += gameState.fallVx * dt;
+        gameState.playerY += gameState.fallVy * dt;
+        gameState.fallTilt += (gameState.fallVx > 0 ? 1 : -1) * 6 * dt;
+      }
+
+      // Update particles
+      for (let i = gameState.particles.length - 1; i >= 0; i--) {
+        const pt = gameState.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 180 * dt;
+        pt.life -= dt * 1.8;
+        if (pt.life <= 0) gameState.particles.splice(i, 1);
+      }
+
+      // Update ASMR ripples
+      for (let i = gameState.ripples.length - 1; i >= 0; i--) {
+        const rp = gameState.ripples[i];
+        rp.r += 110 * dt;
+        rp.alpha -= dt * 1.4;
+        if (rp.alpha <= 0) gameState.ripples.splice(i, 1);
+      }
+
+      // Update floating texts
+      for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = gameState.floatingTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt * 1.25;
+        if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
+      }
+    }
+
+    function drawBackground(w, h) {
+      const stage = getCurrentStage(gameState.score);
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, stage.top);
+      grad.addColorStop(0.55, stage.mid);
+      grad.addColorStop(1, stage.bot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Twinkling Stars (Sunset / Night / Aurora)
+      if (stage.starAlpha > 0) {
+        ctx.save();
+        for (const st of gameState.stars) {
+          const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(gameState.time * 2.4 + st.phase));
+          ctx.fillStyle = `rgba(255, 255, 255, ${stage.starAlpha * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Soft Pastel Clouds
+      ctx.save();
+      ctx.fillStyle = stage.starAlpha > 0.5 ? 'rgba(220, 200, 255, 0.14)' : 'rgba(255, 255, 255, 0.55)';
+      for (const cl of gameState.clouds) {
+        ctx.save();
+        ctx.translate(cl.x, cl.y);
+        ctx.scale(cl.scale, cl.scale);
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.arc(24, -6, 22, 0, Math.PI * 2);
+        ctx.arc(46, 2, 20, 0, Math.PI * 2);
+        ctx.arc(-22, 4, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawStair(stair, stage) {
+      const sx = stair.x - STAIR_W / 2;
+      const sy = stair.y;
+
+      // Drop shadow
+      ctx.fillStyle = 'rgba(130, 80, 140, 0.14)';
+      ctx.beginPath();
+      ctx.roundRect(sx + 2, sy + 7, STAIR_W, STAIR_H, 10);
+      ctx.fill();
+
+      // 3D Side/Base
+      ctx.fillStyle = stage.stairSide;
+      ctx.beginPath();
+      ctx.roundRect(sx, sy + 4, STAIR_W, STAIR_H, 10);
+      ctx.fill();
+
+      // Glossy Top Surface
+      ctx.fillStyle = stage.stairTop;
+      ctx.beginPath();
+      ctx.roundRect(sx, sy, STAIR_W, STAIR_H - 4, 9);
+      ctx.fill();
+
+      // Cute Shine Highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(sx + 8, sy + 3, STAIR_W - 16, 4, 4);
+      ctx.fill();
+
+      // Coin or Diamond on Stair
+      if (stair.coin) {
+        const spin = Math.cos(gameState.time * 4.5 + stair.x * 0.05);
+        const bob = Math.sin(gameState.time * 4 + stair.y * 0.05) * 3.5;
+        ctx.save();
+        ctx.translate(stair.x, stair.y - 20 + bob);
+        ctx.scale(Math.max(0.25, Math.abs(spin)), 1);
+
+        if (stair.coin === 'diamond') {
+          // Sparkling Pink Diamond (+5)
+          ctx.fillStyle = '#ff66b2';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -13);
+          ctx.lineTo(11, -2);
+          ctx.lineTo(0, 12);
+          ctx.lineTo(-11, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(5, -2);
+          ctx.lineTo(0, 2);
+          ctx.lineTo(-5, -2);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Shiny Gold Coin (+1)
+          ctx.fillStyle = '#ffd166';
+          ctx.strokeStyle = '#e09f1f';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fff3b0';
+          drawMiniStar(ctx, 0, 0, 5.5);
+        }
+        ctx.restore();
+      }
+    }
+
+    function render() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      drawBackground(w, h);
+
+      const stage = getCurrentStage(gameState.score);
+
+      ctx.save();
+      // World-to-screen transform centered nicely above bottom controls
+      ctx.translate(w / 2 - gameState.camX, h * 0.62 - gameState.camY);
+
+      // Draw visible stairs
+      const startIdx = Math.max(0, gameState.playerIdx - 8);
+      const endIdx = Math.min(gameState.stairs.length - 1, gameState.playerIdx + 18);
+      for (let i = startIdx; i <= endIdx; i++) {
+        drawStair(gameState.stairs[i], stage);
+      }
+
+      // Draw ASMR sound-wave ripples
+      for (const rp of gameState.ripples) {
+        ctx.save();
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = Math.max(0, rp.alpha);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y + 4, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Anime Character
+      const hopArc = Math.sin(gameState.hopProgress * Math.PI);
+      const mood = gameState.status === 'falling' ? 'surprised' : hopArc > 0.3 ? 'excited' : 'happy';
+      drawAnimeCharacter(
+        ctx,
+        gameState.playerX,
+        gameState.playerY + 2,
+        1.08,
+        saveData.selectedChar,
+        saveData.equippedOutfit,
+        saveData.equippedHeadband,
+        {
+          facing: gameState.playerFacing,
+          time: gameState.time,
+          hop: hopArc,
+          mood,
+          tilt: gameState.fallTilt,
+          hideShadow: gameState.status === 'falling'
+        }
+      );
+
+      // Draw Sparkle Particles
+      for (const pt of gameState.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        drawMiniStar(ctx, pt.x, pt.y, pt.size);
+        ctx.restore();
+      }
+
+      // Draw Floating Texts
+      for (const ft of gameState.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = "700 18px 'Jua', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Update live preview canvases if visible
+      if (!document.getElementById('title-overlay').classList.contains('hidden')) {
+        renderPreviewCanvas('title-preview-canvas');
+      }
+      if (!document.getElementById('shop-overlay').classList.contains('hidden')) {
+        renderPreviewCanvas('shop-preview-canvas');
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================================================
+       9. INPUT & EVENT LISTENERS
+       ========================================================================= */
+    function setGameMode(mode) {
+      gameState.mode = mode;
+      document.getElementById('mode-normal-btn').classList.toggle('active', mode === 'normal');
+      document.getElementById('mode-asmr-btn').classList.toggle('active', mode === 'asmr');
+      if (mode === 'normal' && AudioEngine.rainActive) {
+        AudioEngine.toggleRain(true);
+        document.getElementById('btn-rain-toggle').textContent = '🌧️ 빗소리 OFF';
+        document.getElementById('btn-rain-toggle').classList.remove('active');
+      }
+      updateHUD();
+    }
+
+    function bindEvents() {
+      window.addEventListener('resize', resizeGameCanvas);
+
+      // Control Buttons (Pointerdown for instant zero-latency mobile response)
+      const btnTurn = document.getElementById('btn-turn');
+      const btnClimb = document.getElementById('btn-climb');
+
+      btnTurn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        performMove(true);
+      });
+      btnClimb.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        performMove(false);
+      });
+
+      // Keyboard Controls
+      window.addEventListener('keydown', (e) => {
+        if (gameState.status !== 'playing') return;
+        if (e.repeat) return;
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          e.preventDefault();
+          btnTurn.classList.add('pressed');
+          setTimeout(() => btnTurn.classList.remove('pressed'), 90);
+          performMove(true);
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'ArrowUp' || e.code === 'Space') {
+          e.preventDefault();
+          btnClimb.classList.add('pressed');
+          setTimeout(() => btnClimb.classList.remove('pressed'), 90);
+          performMove(false);
+        }
+      });
+
+      // Title & Game Over Buttons
+      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+      document.getElementById('btn-retry').addEventListener('click', startNewGame);
+      document.getElementById('btn-go-title').addEventListener('click', () => {
+        gameState.status = 'title';
+        document.getElementById('gameover-overlay').classList.add('hidden');
+        document.getElementById('title-overlay').classList.remove('hidden');
+      });
+
+      // Mode Selector
+      document.getElementById('mode-normal-btn').addEventListener('click', () => setGameMode('normal'));
+      document.getElementById('mode-asmr-btn').addEventListener('click', () => setGameMode('asmr'));
+
+      // Quick ASMR Toggle in HUD
+      document.getElementById('btn-quick-asmr').addEventListener('click', () => {
+        const nextMode = gameState.mode === 'asmr' ? 'normal' : 'asmr';
+        setGameMode(nextMode);
+        showToast(nextMode === 'asmr' ? '🎧 편안한 ASMR 모드 켜짐!' : '🎮 일반 모드로 전환했어요!');
+      });
+
+      // ASMR Sound Chips
+      document.querySelectorAll('.asmr-chip[data-sound]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.asmr-chip[data-sound]').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          gameState.asmrTheme = chip.dataset.sound;
+          AudioEngine.playStep(true, gameState.asmrTheme);
+        });
+      });
+
+      // ASMR Rain Ambience Toggle
+      const rainBtn = document.getElementById('btn-rain-toggle');
+      rainBtn.addEventListener('click', () => {
+        const on = AudioEngine.toggleRain();
+        rainBtn.textContent = on ? '🌧️ 빗소리 ON' : '🌧️ 빗소리 OFF';
+        rainBtn.classList.toggle('active', on);
+      });
+
+      // Shop Open/Close & Tabs
+      document.getElementById('btn-open-shop').addEventListener('click', openShop);
+      document.getElementById('btn-title-shop').addEventListener('click', openShop);
+      document.getElementById('btn-go-shop').addEventListener('click', openShop);
+      document.getElementById('btn-close-shop').addEventListener('click', closeShop);
+
+      document.querySelectorAll('.shop-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentShopTab = tab.dataset.tab;
+          renderShopGrid();
+        });
+      });
+    }
+
+    /* =========================================================================
+       10. INITIALIZE ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      loadSaveData();
+      initBackgroundProps();
+      generateInitialStairs();
+      resizeGameCanvas();
+      updateCharNameTags();
+      updateHUD();
+      bindEvents();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
